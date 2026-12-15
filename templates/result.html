@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result - {{ item.job_title }} - Smart Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    
+    <!-- Top Bar Navigation -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('history') }}" class="text-decoration-none">History</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Result #{{ item.id }}</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold text-dark mb-0">{{ item.job_title }}</h2>
+            <div class="d-flex align-items-center gap-2 text-muted small mt-1">
+                <span><i class="bi bi-file-earmark-pdf text-danger me-1"></i>{{ item.filename }}</span>
+                <span>•</span>
+                <span><i class="bi bi-clock me-1"></i>{{ item.created_at }}</span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-printer"></i> Print Report
+            </button>
+            <a href="{{ url_for('upload', reuse_id=item.id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-repeat"></i> Re-test Updated Resume
+            </a>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-circle"></i> Analyze Another
+            </a>
+        </div>
+    </div>
+
+    <!-- Match Score Hero Banner -->
+    <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+        <div class="row align-items-center g-4">
+            <!-- Score Visual -->
+            <div class="col-md-4 text-center border-end-md">
+                <div class="score-circle-wrapper mx-auto position-relative d-inline-flex align-items-center justify-content-center">
+                    <div class="score-circle {% if item.score >= 75 %}score-high{% elif item.score >= 50 %}score-mid{% else %}score-low{% endif %}">
+                        <span class="display-4 fw-extrabold">{{ item.score }}%</span>
+                        <span class="score-label text-uppercase fw-bold small">Match Score</span>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    {% if item.score >= 75 %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold">
+                            <i class="bi bi-check-circle-fill me-1"></i> High ATS Compatibility
+                        </span>
+                    {% elif item.score >= 50 %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 fw-bold">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i> Moderate Compatibility
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-bold">
+                            <i class="bi bi-x-circle-fill me-1"></i> Needs Improvement
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Score Breakdown Stats -->
+            <div class="col-md-8 ps-md-4">
+                <h4 class="fw-bold text-dark mb-1">Resume Match Summary</h4>
+                <p class="text-secondary small mb-4">
+                    Based on keyword extraction from the job description, here is how well your resume matches the required qualifications.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <div class="stat-card p-3 rounded-3 bg-light border">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Skills Found</span>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-3 fw-bold text-success">{{ item.matched_skills|length }}</span>
+                                <span class="text-muted small">in resume</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="stat-card p-3 rounded-3 bg-light border">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Missing Skills</span>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-3 fw-bold text-danger">{{ item.missing_skills|length }}</span>
+                                <span class="text-muted small">to include</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="stat-card p-3 rounded-3 bg-light border">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Total JD Skills</span>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-3 fw-bold text-primary">{{ (item.matched_skills|length) + (item.missing_skills|length) }}</span>
+                                <span class="text-muted small">evaluated</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Comparison Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Skills Found -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <span class="badge bg-success rounded-circle p-2 text-white"><i class="bi bi-check-lg"></i></span>
+                        Skills Found in Resume
+                    </h5>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold">
+                        {{ item.matched_skills|length }} Matched
+                    </span>
+                </div>
+
+                {% if item.matched_skills %}
+                    <p class="text-secondary small mb-3">These skills are explicitly present in your resume and align with the job posting:</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in item.matched_skills %}
+                            <div class="badge-skill badge-found d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span class="fw-semibold">{{ skill }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-info-circle fs-3 text-secondary d-block mb-2"></i>
+                        <p class="mb-0">No matching skills found from the job description in the resume.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Missing Skills -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <span class="badge bg-danger rounded-circle p-2 text-white"><i class="bi bi-exclamation-triangle"></i></span>
+                        Missing Skills
+                    </h5>
+                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold">
+                        {{ item.missing_skills|length }} Missing
+                    </span>
+                </div>
+
+                {% if item.missing_skills %}
+                    <p class="text-secondary small mb-3">The job posting requires these skills, but they were not detected in your resume:</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in item.missing_skills %}
+                            <div class="badge-skill badge-missing d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill">
+                                <i class="bi bi-plus-circle-fill text-danger"></i>
+                                <span class="fw-semibold">{{ skill }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-success">
+                        <i class="bi bi-trophy-fill fs-2 text-warning d-block mb-2"></i>
+                        <h6 class="fw-bold mb-1">Outstanding!</h6>
+                        <p class="text-muted small mb-0">No missing skills detected. You cover 100% of the target requirements.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bonus / Additional Skills in Resume -->
+    {% set bonus_skills = [] %}
+    {% for skill in item.all_resume_skills %}
+        {% if skill not in item.matched_skills %}
+            {% set _ = bonus_skills.append(skill) %}
+        {% endif %}
+    {% endfor %}
+    {% if bonus_skills %}
+    <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+            <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                <span class="badge bg-primary rounded-circle p-2 text-white"><i class="bi bi-stars"></i></span>
+                Other Skills Detected in Your Resume
+            </h5>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">
+                {{ bonus_skills|length }} Additional
+            </span>
+        </div>
+        <p class="text-secondary small mb-3">These additional skills were detected in your resume outside the current job description requirements:</p>
+        <div class="d-flex flex-wrap gap-2">
+            {% for skill in bonus_skills %}
+                <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-semibold">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Suggestions Card -->
+    <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-3">
+            <span class="badge bg-warning rounded-circle p-2 text-white"><i class="bi bi-lightbulb-fill"></i></span>
+            <h5 class="fw-bold text-dark mb-0">Recommendations to Improve Your Resume</h5>
+        </div>
+
+        <div class="row g-3">
+            {% for suggestion in item.suggestions %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border d-flex gap-3 align-items-start h-100">
+                        <div class="suggestion-icon text-primary mt-1">
+                            <i class="bi bi-arrow-right-circle-fill fs-5"></i>
+                        </div>
+                        <div class="text-secondary small">
+                            {{ suggestion }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Preview Collapsible Accordions -->
+    <div class="accordion border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="detailsAccordion">
+        <div class="accordion-item border-0">
+            <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button collapsed bg-white fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                    <i class="bi bi-file-text me-2 text-primary"></i> View Extracted Resume Text Preview
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#detailsAccordion">
+                <div class="accordion-body bg-light">
+                    <pre class="small font-monospace text-secondary mb-0 p-3 bg-white rounded-3 border" style="max-height: 250px; overflow-y: auto;">{{ item.resume_text_preview }}</pre>
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item border-0 border-top">
+            <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed bg-white fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                    <i class="bi bi-briefcase me-2 text-primary"></i> View Target Job Description Preview
+                </button>
+            </h2>
+            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#detailsAccordion">
+                <div class="accordion-body bg-light">
+                    <pre class="small font-monospace text-secondary mb-0 p-3 bg-white rounded-3 border" style="max-height: 250px; overflow-y: auto;">{{ item.jd_preview }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

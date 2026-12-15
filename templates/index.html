@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Resume Analyzer - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section py-5 position-relative overflow-hidden">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 text-center text-lg-start">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill bg-primary-subtle text-primary fw-semibold small">
+                    <i class="bi bi-stars"></i> ATS-Friendly Resume Matching Tool
+                </div>
+                <h1 class="display-4 fw-extrabold text-dark tracking-tight mb-3">
+                    Analyze your resume against any job in <span class="text-primary text-gradient">seconds</span>.
+                </h1>
+                <p class="lead text-secondary mb-4 pe-lg-4">
+                    Bridge the gap between your resume and your dream job. Upload your PDF resume, paste a target job description, and uncover matched skills, missing keywords, and actionable tips to boost your interview chances.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg px-4 py-3 rounded-pill shadow-sm fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-cloud-arrow-up-fill"></i> Analyze Resume Now
+                    </a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg px-4 py-3 rounded-pill fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-clock-history"></i> View Scan History
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-4 mt-4 pt-2 justify-content-center justify-content-lg-start text-muted small">
+                    <div class="d-flex align-items-center gap-1">
+                        <i class="bi bi-check-circle-fill text-success"></i> 100% Free & Open Source
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <i class="bi bi-shield-check text-primary"></i> Local & Private (SQLite)
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <i class="bi bi-lightning-charge-fill text-warning"></i> Instant Scoring
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Card -->
+            <div class="col-lg-5">
+                <div class="card shadow-lg border-0 rounded-4 preview-card p-4 bg-white position-relative">
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary p-2 rounded-3 text-white">
+                                <i class="bi bi-file-earmark-person fs-5"></i>
+                            </span>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Sample Analysis Preview</h6>
+                                <small class="text-muted">Python Web Developer</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold fs-6">
+                            78% Match
+                        </span>
+                    </div>
+
+                    <!-- Skills Found Sample -->
+                    <div class="mb-3">
+                        <label class="fw-semibold text-muted small mb-2 text-uppercase tracking-wider">
+                            <i class="bi bi-check-circle text-success me-1"></i> Skills Found (5)
+                        </label>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Python</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">SQL</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Flask</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">HTML</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">CSS</span>
+                        </div>
+                    </div>
+
+                    <!-- Missing Skills Sample -->
+                    <div class="mb-3">
+                        <label class="fw-semibold text-muted small mb-2 text-uppercase tracking-wider">
+                            <i class="bi bi-exclamation-triangle text-danger me-1"></i> Missing Skills (2)
+                        </label>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1">Docker</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1">AWS</span>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions Preview -->
+                    <div class="bg-light p-3 rounded-3 border">
+                        <small class="fw-bold text-dark d-block mb-1">
+                            <i class="bi bi-lightbulb-fill text-warning me-1"></i> Key Suggestion:
+                        </small>
+                        <small class="text-secondary">
+                            Add missing required skills: Docker, AWS directly into your Skills section or experience bullet points.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="py-5 bg-white border-top border-bottom">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="text-primary fw-bold text-uppercase small tracking-wider">Core Capabilities</span>
+            <h2 class="fw-bold text-dark mt-1">Everything you need to optimize your resume</h2>
+            <p class="text-secondary">A lightweight, powerful tool designed for students, job seekers, and developers to showcase in interviews.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 bg-light feature-box transition-all">
+                    <div class="feature-icon bg-primary text-white rounded-3 mb-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-filetype-pdf fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">Native PDF Parsing</h5>
+                    <p class="text-secondary small mb-0">
+                        Extracts clean plain text directly from multi-page PDF documents using <code>pypdf</code> with zero external heavy services.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 bg-light feature-box transition-all">
+                    <div class="feature-icon bg-success text-white rounded-3 mb-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-bullseye fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">Smart Skill Extraction</h5>
+                    <p class="text-secondary small mb-0">
+                        Identifies technical skills across languages, frameworks, cloud tools, databases, and methodologies using token boundary matching.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 bg-light feature-box transition-all">
+                    <div class="feature-icon bg-warning text-white rounded-3 mb-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-graph-up-arrow fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">Actionable Recommendations</h5>
+                    <p class="text-secondary small mb-0">
+                        Calculates an ATS Match Score (0-100%) and provides targeted advice on missing keywords, action verbs, and section completeness.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="text-primary fw-bold text-uppercase small tracking-wider">Simple 3-Step Process</span>
+            <h2 class="fw-bold text-dark mt-1">How it works</h2>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="step-number mx-auto mb-3 bg-white text-primary border border-2 border-primary fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm">1</div>
+                    <h5 class="fw-bold">Upload Your Resume</h5>
+                    <p class="text-secondary small">Drag and drop your resume in PDF format. We extract the text in real-time.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="step-number mx-auto mb-3 bg-white text-primary border border-2 border-primary fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm">2</div>
+                    <h5 class="fw-bold">Paste Job Description</h5>
+                    <p class="text-secondary small">Paste the job requirements from LinkedIn, Indeed, or use our quick sample presets.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="step-number mx-auto mb-3 bg-white text-primary border border-2 border-primary fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm">3</div>
+                    <h5 class="fw-bold">Inspect Dashboard</h5>
+                    <p class="text-secondary small">Review your score percentage, see what skills you have, what you're missing, and how to improve.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('upload') }}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold">
+                Try It Right Now <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if recent %}
+<!-- Recent Analyses Section -->
+<div class="py-5 bg-white border-top">
+    <div class="container py-2">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h4 class="fw-bold mb-0">Recent Analyses</h4>
+                <small class="text-muted">Saved locally in SQLite</small>
+            </div>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                View All ({{ total_count }})
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for item in recent %}
+                <div class="col-md-4">
+                    <div class="card h-100 border rounded-4 p-3 shadow-sm hover-lift">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge {% if item.score >= 75 %}bg-success-subtle text-success border border-success-subtle{% elif item.score >= 50 %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} rounded-pill px-3 py-1 fw-bold fs-6">
+                                {{ item.score }}% Match
+                            </span>
+                            <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ item.created_at }}</small>
+                        </div>
+                        <h6 class="fw-bold text-dark text-truncate mb-1" title="{{ item.filename }}">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>{{ item.filename }}
+                        </h6>
+                        <p class="text-secondary small text-truncate mb-3">
+                            <i class="bi bi-briefcase me-1"></i>{{ item.job_title }}
+                        </p>
+                        <div class="mt-auto">
+                            <a href="{{ url_for('result', analysis_id=item.id) }}" class="btn btn-outline-primary btn-sm w-100 rounded-pill">
+                                View Full Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+﻿Flask>=3.0.0
+pypdf>=5.0.0
+
+
+#cd ".\smart- skill-analyzer-main"
+#..\venv\Scripts\Activate.ps1
+#pip install -r requirements.txt
+#python app.py

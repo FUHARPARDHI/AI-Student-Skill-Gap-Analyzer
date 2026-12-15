@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History - Smart Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Analysis History</h2>
+            <p class="text-secondary small mb-0">Review past resume scans, compare scores, and track your improvements.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if analyses %}
+                <a href="{{ url_for('export_csv', q=search_query, sort=sort_by) }}" class="btn btn-outline-success btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-download"></i> Export CSV
+                </a>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#clearModal">
+                    <i class="bi bi-trash3"></i> Clear History
+                </button>
+            {% endif %}
+            <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-lg"></i> New Analysis
+            </a>
+        </div>
+    </div>
+
+    {% if stats and stats.total > 0 %}
+        <!-- Summary Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                    <small class="text-muted text-uppercase fw-semibold">Total Scans</small>
+                    <h3 class="fw-bold text-dark mb-0 mt-1">{{ stats.total }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                    <small class="text-muted text-uppercase fw-semibold">Average Match Score</small>
+                    <h3 class="fw-bold text-primary mb-0 mt-1">{{ stats.avg_score }}%</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                    <small class="text-muted text-uppercase fw-semibold">Best Match Score</small>
+                    <h3 class="fw-bold text-success mb-0 mt-1">{{ stats.best_score }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Sort Filter Bar -->
+        <form method="GET" action="{{ url_for('history') }}" class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control border-start-0" placeholder="Search by job title or PDF filename..." value="{{ search_query or '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest First</option>
+                        <option value="score_desc" {% if sort_by == 'score_desc' %}selected{% endif %}>Sort: Highest Score</option>
+                        <option value="score_asc" {% if sort_by == 'score_asc' %}selected{% endif %}>Sort: Lowest Score</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-dark btn-sm rounded-pill">Apply</button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+
+    {% if analyses %}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light border-bottom text-muted small text-uppercase tracking-wider">
+                        <tr>
+                            <th class="ps-4 py-3">Resume & Job</th>
+                            <th class="py-3">Match Score</th>
+                            <th class="py-3">Skills Matched</th>
+                            <th class="py-3">Missing Skills</th>
+                            <th class="py-3">Date</th>
+                            <th class="pe-4 py-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in analyses %}
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 bg-light rounded-3 text-danger">
+                                            <i class="bi bi-file-earmark-pdf fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <a href="{{ url_for('result', analysis_id=item.id) }}" class="fw-bold text-dark text-decoration-none hover-primary d-block">
+                                                {{ item.filename }}
+                                            </a>
+                                            <small class="text-muted"><i class="bi bi-briefcase me-1"></i>{{ item.job_title }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge {% if item.score >= 75 %}bg-success-subtle text-success border border-success-subtle{% elif item.score >= 50 %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} rounded-pill px-3 py-1 fw-bold fs-6">
+                                        {{ item.score }}%
+                                    </span>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-success border rounded-pill px-2 py-1 small fw-semibold">
+                                        <i class="bi bi-check-circle-fill me-1"></i>{{ item.matched_skills|length }}
+                                    </span>
+                                    <small class="text-muted d-block extra-small text-truncate" style="max-width: 150px;">
+                                        {{ item.matched_skills|join(', ') if item.matched_skills else 'None' }}
+                                    </small>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-danger border rounded-pill px-2 py-1 small fw-semibold">
+                                        <i class="bi bi-plus-circle-fill me-1"></i>{{ item.missing_skills|length }}
+                                    </span>
+                                    <small class="text-muted d-block extra-small text-truncate" style="max-width: 150px;">
+                                        {{ item.missing_skills|join(', ') if item.missing_skills else 'None' }}
+                                    </small>
+                                </td>
+                                <td class="py-3 text-muted small">
+                                    {{ item.created_at }}
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ url_for('result', analysis_id=item.id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3" title="View Report">
+                                            View Report
+                                        </a>
+                                        <form action="{{ url_for('delete_entry', analysis_id=item.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this scan record?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle p-1" style="width: 32px; height: 32px;" title="Delete">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white">
+            <div class="empty-icon-wrapper mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center text-muted" style="width: 80px; height: 80px;">
+                <i class="bi bi-journal-x fs-1"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1">No Past Analyses Found</h4>
+            <p class="text-secondary small mb-4">You haven't scanned any resumes yet. Upload a resume to see your score and history here.</p>
+            <div>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                    <i class="bi bi-cloud-arrow-up-fill me-1"></i> Upload Your First Resume
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- Clear History Confirmation Modal -->
+<div class="modal fade" id="clearModal" tabindex="-1" aria-labelledby="clearModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="clearModalLabel">Clear All History?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-secondary">
+                Are you sure you want to delete all saved resume analysis records from your SQLite database? This action cannot be undone.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('clear_history') }}" method="POST">
+                    <button type="submit" class="btn btn-danger rounded-pill px-3">Yes, Clear All</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

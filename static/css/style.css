@@ -1,0 +1,203 @@
+/* Google Fonts & Root Variables */
+:root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-light: #eef2ff;
+    --success: #059669;
+    --success-light: #ecfdf5;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: #1e293b;
+    background-color: #f8fafc;
+    line-height: 1.6;
+}
+
+/* Typography & Utility */
+.font-monospace {
+    font-family: var(--font-mono) !important;
+}
+
+.extra-small {
+    font-size: 0.75rem;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Hero Section */
+.hero-section {
+    background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+                radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.05) 0%, transparent 60%);
+}
+
+.preview-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.preview-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Feature Boxes */
+.feature-box {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07);
+}
+
+.feature-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.step-number {
+    width: 46px;
+    height: 46px;
+    font-size: 1.15rem;
+}
+
+/* Drag and Drop Zone */
+.drop-zone {
+    border: 2px dashed #cbd5e1;
+    background-color: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+/* Preloaded Sample Card Radios */
+.sample-card {
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.sample-card:hover {
+    border-color: var(--primary) !important;
+    background-color: var(--primary-light) !important;
+}
+
+/* Score Circle Gauge */
+.score-circle-wrapper {
+    width: 170px;
+    height: 170px;
+}
+
+.score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    background: #ffffff;
+}
+
+.score-high {
+    border: 8px solid #10b981;
+    color: #047857;
+}
+
+.score-mid {
+    border: 8px solid #f59e0b;
+    color: #b45309;
+}
+
+.score-low {
+    border: 8px solid #ef4444;
+    color: #b91c1c;
+}
+
+.score-label {
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+}
+
+/* Skill Badges */
+.badge-skill {
+    font-size: 0.85rem;
+    transition: transform 0.15s ease;
+}
+
+.badge-skill:hover {
+    transform: translateY(-2px);
+}
+
+.badge-found {
+    background-color: var(--success-light);
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.badge-missing {
+    background-color: var(--danger-light);
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Quick presets buttons */
+.quick-fill-btn {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.65rem;
+}
+
+.hover-primary:hover {
+    color: var(--primary) !important;
+}
+
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Responsive utilities */
+@media (min-width: 768px) {
+    .border-end-md {
+        border-right: 1px solid #e2e8f0;
+    }
+}
+
+/* Print Optimization */
+@media print {
+    nav, footer, .btn, .breadcrumb, form {
+        display: none !important;
+    }
+    body {
+        background-color: #ffffff !important;
+    }
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    .accordion-collapse {
+        display: block !important;
+    }
+}

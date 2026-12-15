@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Upload & Analyze Resume - Smart Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold text-uppercase small">Step 1 of 2</span>
+                <h2 class="fw-bold text-dark mt-2">Resume & Job Analysis</h2>
+                <p class="text-secondary">Upload your PDF resume and provide the target job requirements to generate your match score.</p>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white">
+                <form id="analyzeForm" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        
+                        <!-- Left Column: Resume Upload -->
+                        <div class="col-md-6 border-end-md pe-md-4">
+                            <label class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-file-earmark-pdf text-danger me-1"></i> Upload Resume (PDF)</span>
+                                <span class="badge bg-danger-subtle text-danger small">Required</span>
+                            </label>
+
+                            <!-- Drop Zone -->
+                            <div class="drop-zone p-4 text-center rounded-4 border-2 border-dashed bg-light transition-all" id="dropZone">
+                                <input type="file" name="resume_file" id="resumeFileInput" class="d-none" accept=".pdf">
+                                <div class="drop-zone-prompt py-3">
+                                    <div class="upload-icon-wrapper mx-auto mb-3 bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center text-primary" style="width: 60px; height: 60px;">
+                                        <i class="bi bi-cloud-arrow-up fs-2"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">Drag and drop your PDF here</h6>
+                                    <p class="text-muted small mb-3">or click to browse from your device</p>
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="document.getElementById('resumeFileInput').click();">
+                                        <i class="bi bi-folder2-open me-1"></i> Browse File
+                                    </button>
+                                </div>
+                                <div class="file-details d-none py-2" id="fileDetails">
+                                    <i class="bi bi-file-earmark-pdf-fill fs-1 text-danger"></i>
+                                    <p class="fw-bold text-dark mb-1" id="fileNameDisplay">filename.pdf</p>
+                                    <p class="text-muted small mb-2" id="fileSizeDisplay">0 KB</p>
+                                    <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none" id="removeFileBtn">
+                                        <i class="bi bi-trash3 me-1"></i> Remove File
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Preloaded Sample Resumes for Quick Testing -->
+                            <div class="mt-4 pt-3 border-top">
+                                <label class="form-label fw-bold text-dark small mb-2 d-flex align-items-center gap-1">
+                                    <i class="bi bi-magic text-primary"></i> Or test with a pre-loaded sample resume:
+                                </label>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="form-check p-3 border rounded-3 bg-light-subtle sample-card">
+                                        <input class="form-check-input ms-0 me-2" type="radio" name="use_sample" id="sample1" value="sample_resume_python_dev.pdf">
+                                        <label class="form-check-label w-100 cursor-pointer" for="sample1">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <strong class="text-dark small">Alex Morgan</strong>
+                                                <span class="badge bg-primary-subtle text-primary">Python Web Developer</span>
+                                            </div>
+                                            <div class="text-muted extra-small">Includes: Python, Flask, SQL, HTML, CSS, Git, PostgreSQL</div>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check p-3 border rounded-3 bg-light-subtle sample-card">
+                                        <input class="form-check-input ms-0 me-2" type="radio" name="use_sample" id="sample2" value="sample_resume_data_analyst.pdf">
+                                        <label class="form-check-label w-100 cursor-pointer" for="sample2">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <strong class="text-dark small">Priya Sharma</strong>
+                                                <span class="badge bg-info-subtle text-info-emphasis">Data Analyst</span>
+                                            </div>
+                                            <div class="text-muted extra-small">Includes: Python, SQL, Pandas, NumPy, Tableau, Power BI</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Job Description -->
+                        <div class="col-md-6 ps-md-4">
+                            <div class="mb-3">
+                                <label for="jobTitleInput" class="form-label fw-bold text-dark small">
+                                    <i class="bi bi-briefcase me-1"></i> Target Job Title (Optional)
+                                </label>
+                                <input type="text" name="job_title" id="jobTitleInput" class="form-control rounded-3" placeholder="e.g. Python Backend Developer" value="{{ prefill_title or '' }}">
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label for="jobDescTextarea" class="form-label fw-bold text-dark small mb-0">
+                                        <i class="bi bi-card-text me-1"></i> Job Description / Requirements
+                                    </label>
+                                    <span class="badge bg-danger-subtle text-danger small">Required</span>
+                                </div>
+
+                                <!-- Quick Fill Presets -->
+                                <div class="mb-2">
+                                    <small class="text-muted d-block mb-1">Click to auto-fill sample job description:</small>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill quick-fill-btn" data-preset="python_backend">
+                                            + Python Backend Dev
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill quick-fill-btn" data-preset="fullstack">
+                                            + Full Stack Engineer
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill quick-fill-btn" data-preset="data_analyst">
+                                            + Data Analyst
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <textarea name="job_description" id="jobDescTextarea" class="form-control font-monospace text-secondary rounded-3" rows="10" placeholder="Paste the complete job description, required technical skills, and qualifications here..." required>{{ prefill_jd or '' }}</textarea>
+                            </div>
+
+                            <div class="alert alert-light border small text-muted p-2 rounded-3 mb-4">
+                                <i class="bi bi-info-circle text-primary me-1"></i>
+                                <strong>Tip:</strong> The analyzer will parse both technical skills (Python, SQL, Docker, AWS) and soft skills to compute your match score.
+                            </div>
+
+                            <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm fw-bold d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-search"></i> Run Resume Analysis
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
